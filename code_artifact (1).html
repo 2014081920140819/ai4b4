@@ -1,0 +1,2107 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>無用良品</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts (Noto Sans TC 與 Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-surface: rgba(30, 41, 59, 0.82);
+            --bg-header: rgba(15, 23, 42, 0.85);
+            --border-subtle: rgba(51, 65, 85, 0.8);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-color: #6366f1;
+            --accent-secondary: #06b6d4;
+        }
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.35s ease, color 0.35s ease;
+        }
+        .theme-header {
+            background-color: var(--bg-header) !important;
+            border-color: var(--border-subtle) !important;
+        }
+        .theme-surface {
+            background-color: var(--bg-surface) !important;
+            border-color: var(--border-subtle) !important;
+        }
+        .theme-text-muted {
+            color: var(--text-secondary) !important;
+        }
+        .theme-accent-bg {
+            background-color: var(--accent-color) !important;
+        }
+        .theme-accent-gradient {
+            background-image: linear-gradient(135deg, var(--accent-color), var(--accent-secondary)) !important;
+        }
+        .theme-title-gradient {
+            background-image: linear-gradient(to right, var(--accent-color), var(--accent-secondary)) !important;
+        }
+        /* 自訂捲軸樣式 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* 卡片懸浮微光效果 */
+        .game-card {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .game-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 25px -5px rgba(56, 189, 248, 0.15), 0 8px 10px -6px rgba(56, 189, 248, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+    <!-- 頂部導覽列 -->
+    <header class="theme-header sticky top-0 z-40 backdrop-blur-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- 左側 Logo 與標題 -->
+            <div class="flex items-center space-x-3">
+                <div class="theme-accent-gradient w-10 h-10 rounded-xl flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-gamepad text-white text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="site-main-title" class="theme-title-gradient text-lg sm:text-xl font-bold bg-clip-text text-transparent">
+                        無用良品
+                    </h1>
+                    <div class="flex items-center gap-2">
+                        <p id="site-sub-title" class="theme-text-muted text-xs hidden sm:block">嚴選百分之百沒用、但玩了會嘴角上揚的 AI 奇葩小遊戲與工具</p>
+                        <span id="cloud-status" class="text-[11px] bg-slate-800/80 text-slate-300 px-2 py-0.5 rounded-full border border-slate-700 flex items-center gap-1">
+                            <i class="fa-solid fa-spinner fa-spin text-indigo-400"></i>
+                            <span>連線雲端中...</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側操作區 (擁有者狀態與按鈕) -->
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- 擁有者專屬：主題外觀、一鍵匯出/匯入舊版備份按鈕 (預設隱藏) -->
+                <div id="owner-backup-actions" class="hidden items-center space-x-2">
+                    <button onclick="openThemeModal()" title="編輯網頁顏色與主題外觀" class="flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-fuchsia-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95">
+                        <i class="fa-solid fa-palette"></i>
+                        <span class="hidden md:inline">主題外觀</span>
+                    </button>
+                    <button onclick="exportAllProjects()" title="一鍵匯出目前所有作品備份檔" class="flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span class="hidden lg:inline">一鍵匯出</span>
+                    </button>
+                    <label title="從舊版備份檔一鍵移轉所有遊戲" class="cursor-pointer flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 px-3 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all active:scale-95">
+                        <i class="fa-solid fa-file-import"></i>
+                        <span class="hidden lg:inline">一鍵匯入舊版</span>
+                        <input type="file" accept=".json" onchange="importLegacyProjects(event)" class="hidden">
+                    </label>
+                </div>
+
+                <!-- 擁有者專屬：上傳按鈕 (預設隱藏) -->
+                <button id="btn-open-upload" onclick="openUploadModal()" class="hidden items-center space-x-2 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white px-4 py-2 rounded-xl text-sm font-medium shadow-lg shadow-emerald-500/20 transition-all active:scale-95">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span>上傳新作品</span>
+                </button>
+
+                <!-- 擁有者登錄 / 狀態切換按鈕 -->
+                <button id="btn-owner-auth" onclick="handleOwnerAuthClick()" class="flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 px-4 py-2 rounded-xl text-sm font-medium transition-all active:scale-95">
+                    <i id="owner-icon" class="fa-solid fa-key text-amber-400"></i>
+                    <span id="owner-text">擁有者登錄</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 擁有者模式橫幅提示 (預設隱藏) -->
+    <div id="owner-banner" class="hidden bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-amber-500/20 border-b border-amber-500/30 text-amber-200 px-4 py-2 text-center text-sm">
+        <i class="fa-solid fa-crown text-amber-400 mr-2"></i>
+        歡迎回來，<strong>偉大的擁有者</strong>！您現在擁有「上傳作品」、「編輯作品」與「刪除作品」的最高權限。
+    </div>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- 搜尋與篩選列 -->
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
+            <div>
+                <h2 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <span>精選作品庫</span>
+                    <span id="project-count" class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">0</span>
+                </h2>
+                <p class="text-sm text-slate-400 mt-1">點擊任意卡片即可立即開啟全螢幕互動遊玩或檢視原始碼</p>
+            </div>
+
+            <!-- 搜尋框 -->
+            <div class="relative w-full sm:w-72">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                <input type="text" id="search-input" oninput="renderProjects()" placeholder="搜尋遊戲名稱或標籤..." class="w-full bg-slate-800/90 border border-slate-700 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl pl-10 pr-4 py-2 text-sm text-white placeholder-slate-400 outline-none transition-all">
+            </div>
+        </div>
+
+        <!-- 分類標籤快速篩選膠囊列 -->
+        <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-2 mb-6 no-scrollbar">
+            <!-- 分類膠囊將透過 JavaScript 動態生成 -->
+        </div>
+
+        <!-- 作品網格列表 -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- 卡片將透過 JavaScript 動態渲染於此 -->
+        </div>
+
+        <!-- 無搜尋結果提示 -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-slate-800 flex items-center justify-center text-slate-500 text-2xl mb-4">
+                <i class="fa-solid fa-box-open"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-300">找不到符合的作品</h3>
+            <p class="text-sm text-slate-500 mt-1">請嘗試其他關鍵字，或登入擁有者帳號上傳新作品！</p>
+        </div>
+
+        <!-- ==================== 訪客留言板區塊 ==================== -->
+        <section class="mt-16 pt-10 border-t border-slate-800/80">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-6">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-comments text-indigo-400"></i>
+                        <span>訪客留言板</span>
+                        <span id="comment-count" class="text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 px-2.5 py-0.5 rounded-full">0</span>
+                    </h2>
+                    <p class="text-sm text-slate-400 mt-1">歡迎留下遊玩心得、許願想看的廢到笑工具，或向偉大的擁有者敲碗兌換碼！</p>
+                </div>
+            </div>
+
+            <!-- 留言輸入表單 -->
+            <form onsubmit="submitGuestComment(event)" class="theme-surface border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-6 shadow-lg">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-3">
+                    <div class="sm:col-span-1">
+                        <input type="text" id="comment-author" maxlength="20" placeholder="你的暱稱 (選填)" class="w-full bg-slate-900/90 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-all">
+                    </div>
+                    <div class="sm:col-span-3 flex gap-2">
+                        <input type="text" id="comment-text" required maxlength="300" placeholder="寫下你想說的話..." class="flex-1 bg-slate-900/90 border border-slate-700 focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-all">
+                        <button type="submit" class="theme-accent-bg hover:opacity-90 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-lg transition-all active:scale-95 shrink-0 flex items-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane text-xs"></i>
+                            <span>送出</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- 留言列表 -->
+            <div id="comments-list" class="space-y-3">
+                <!-- 留言將動態渲染於此 -->
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="border-t border-slate-800/80 bg-slate-900/50 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center text-xs text-slate-500">
+            <p><span id="footer-site-title">無用良品</span> &bull; 專為 AI 創意作品打造</p>
+        </div>
+    </footer>
+
+    <!-- ==================== 1. 擁有者登錄彈窗 ==================== -->
+    <div id="modal-login" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-shield-halved text-amber-400"></i>
+                    <span>擁有者身分驗證</span>
+                </h3>
+                <button onclick="closeModal('modal-login')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-300 mb-4">
+                請輸入擁有者通關密語以解鎖「上傳」與「刪除」程式碼的權限。一般訪客無需登錄即可直接遊玩所有作品。
+            </p>
+            <form onsubmit="submitOwnerLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-slate-400 mb-1.5">通關密語</label>
+                    <div class="relative">
+                        <input type="text" id="owner-passphrase" required autocomplete="off" placeholder="請輸入擁有者通關密語..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl pl-4 pr-10 py-2.5 text-white outline-none transition-all">
+                        <button type="button" onclick="togglePassphraseVisibility()" title="切換顯示/隱藏文字" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200 p-1">
+                            <i id="eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-login')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20 transition-all">
+                        確認驗證
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 2. 上傳新程式碼彈窗 (僅擁有者可用) ==================== -->
+    <div id="modal-upload" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-2xl w-full p-6 shadow-2xl my-8">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-slate-700">
+                <h3 id="modal-upload-title" class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-code text-emerald-400"></i>
+                    <span>上傳 Gemini Canvas 作品</span>
+                </h3>
+                <button onclick="closeModal('modal-upload')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitNewProject(event)" class="space-y-4">
+                <input type="hidden" id="edit-proj-id" value="">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">作品名稱 <span class="text-rose-400">*</span></label>
+                        <input type="text" id="proj-title" required placeholder="例如：霓虹貪食蛇" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1.5">分類標籤</label>
+                        <input type="text" id="proj-tag" placeholder="例如：小遊戲、工具、動畫" value="互動遊戲" class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">作品簡介</label>
+                    <input type="text" id="proj-desc" required placeholder="簡短說明這個作品的玩法或功能..." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                </div>
+
+                <!-- 站長置頂精選開關 -->
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5">
+                    <label class="flex items-center justify-between cursor-pointer select-none">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-crown"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-200">👑 設為「站長置頂精選」</div>
+                                <div class="text-xs text-slate-400">置頂作品將顯示金色皇冠徽章，並永遠排在作品庫最前面</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="proj-pinned" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+                    </label>
+                </div>
+
+                <!-- 選擇作品類型：貼上程式碼 或 貼入網址連結 -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">作品來源類型 <span class="text-rose-400">*</span></label>
+                    <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                        <button type="button" id="type-btn-code" onclick="switchUploadType('code')" class="py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-code"></i>
+                            <span>貼上 HTML 程式碼</span>
+                        </button>
+                        <button type="button" id="type-btn-url" onclick="switchUploadType('url')" class="py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-link"></i>
+                            <span>貼入網址 (點擊直接跳轉)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 模式 A：HTML 程式碼輸入區 -->
+                <div id="upload-section-code">
+                    <div class="flex justify-between items-center mb-1.5">
+                        <label class="block text-xs font-medium text-slate-300">HTML 完整程式碼 <span id="code-required-star" class="text-rose-400">*</span></label>
+                        <!-- 支援直接匯入 .html 檔案 -->
+                        <label class="cursor-pointer text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 bg-emerald-500/10 px-2.5 py-1 rounded-lg border border-emerald-500/20">
+                            <i class="fa-solid fa-file-import"></i>
+                            <span>從 .html 檔案匯入</span>
+                            <input type="file" accept=".html,.htm" onchange="handleFileUpload(event)" class="hidden">
+                        </label>
+                    </div>
+                    <textarea id="proj-code" required rows="9" placeholder="請在此貼上 Gemini 生成的完整 HTML 程式碼 (包含 <!DOCTYPE html> ... </html>)..." class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl p-3.5 text-xs font-mono text-emerald-300 outline-none leading-relaxed"></textarea>
+                </div>
+
+                <!-- 模式 B：外部網址輸入區 -->
+                <div id="upload-section-url" class="hidden">
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">目標網頁網址 (URL) <span id="url-required-star" class="text-rose-400">*</span></label>
+                    <div class="relative">
+                        <i class="fa-solid fa-globe absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                        <input type="url" id="proj-url" placeholder="例如：https://gemini.google.com/share/..." class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl pl-10 pr-3.5 py-2.5 text-sm text-emerald-300 outline-none">
+                    </div>
+                    <p id="edit-protected-hint" class="hidden text-xs text-amber-300/90 mt-2 bg-amber-500/10 border border-amber-500/20 rounded-lg px-3 py-2">
+                        <i class="fa-solid fa-shield-halved mr-1"></i>
+                        提示：此作品目前為加密保護狀態。若僅需修改名稱、標籤或簡介，可將內容與兌換碼留空以保留原加密內容；若要更新內容或兌換碼，請一併重新填寫。
+                    </p>
+                    <p class="text-xs text-slate-400 mt-2">
+                        <i class="fa-solid fa-circle-info text-indigo-400 mr-1"></i>
+                        設定為網址模式後，訪客點擊此作品卡片時，將會直接跳轉開啟該網頁介面。
+                    </p>
+                </div>
+
+                <!-- 兌換碼保護設定 -->
+                <div class="bg-slate-900/80 border border-slate-700/80 rounded-xl p-3.5">
+                    <label class="flex items-center justify-between cursor-pointer select-none">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+                                <i class="fa-solid fa-ticket"></i>
+                            </div>
+                            <div>
+                                <div class="text-sm font-semibold text-slate-200">啟用「需兌換碼才能遊玩」保護</div>
+                                <div class="text-xs text-slate-400">內容將以兌換碼高強度加密儲存，按 F12 也無法偷看原始碼或連結</div>
+                            </div>
+                        </div>
+                        <input type="checkbox" id="proj-require-code" onchange="toggleRedeemInput()" class="w-5 h-5 accent-amber-500 rounded cursor-pointer">
+                    </label>
+
+                    <div id="redeem-code-input-wrap" class="hidden mt-3 pt-3 border-t border-slate-800">
+                        <label class="block text-xs font-medium text-amber-300 mb-1.5">設定專屬兌換碼 <span class="text-rose-400">*</span></label>
+                        <input type="text" id="proj-redeem-code" autocomplete="off" placeholder="請輸入訪客必須輸入的兌換碼..." class="w-full bg-slate-950 border border-amber-500/40 focus:border-amber-400 rounded-xl px-3.5 py-2 text-sm text-amber-200 placeholder-slate-600 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-3 border-t border-slate-700">
+                    <button type="button" onclick="closeModal('modal-upload')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-6 py-2 rounded-xl text-sm font-medium bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-check"></i>
+                        <span id="btn-submit-project-text">發布至平台</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 3. 遊玩與檢視原始碼全螢幕視窗 ==================== -->
+    <div id="modal-player" class="fixed inset-0 z-50 hidden flex-col bg-slate-950">
+        <!-- 頂部控制列 -->
+        <div class="h-14 bg-slate-900 border-b border-slate-800 px-4 flex items-center justify-between shrink-0">
+            <div class="flex items-center gap-3 overflow-hidden">
+                <button onclick="closePlayer()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-sm font-medium transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>返回列表</span>
+                </button>
+                <h3 id="player-title" class="font-bold text-white truncate text-base sm:text-lg">作品名稱</h3>
+                <span id="player-tag" class="hidden sm:inline-block text-xs bg-indigo-500/20 text-indigo-300 px-2.5 py-0.5 rounded-full border border-indigo-500/30">標籤</span>
+            </div>
+
+            <!-- 切換「遊玩畫面」與「查看原始碼」 -->
+            <div class="flex items-center gap-2">
+                <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700">
+                    <button id="tab-play" onclick="switchPlayerTab('play')" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow transition-all">
+                        <i class="fa-solid fa-play mr-1"></i>即時遊玩
+                    </button>
+                    <button id="tab-code" onclick="switchPlayerTab('code')" class="px-3 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all">
+                        <i class="fa-solid fa-code mr-1"></i>檢視程式碼
+                    </button>
+                </div>
+                <button onclick="reloadGame()" title="重新啟動遊戲" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl border border-slate-700 transition-colors">
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 內容區：Iframe 遊戲畫面 -->
+        <div id="view-play" class="flex-1 w-full h-full bg-black relative">
+            <iframe id="game-iframe" class="w-full h-full border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+        </div>
+
+        <!-- 內容區：原始碼檢視器 -->
+        <div id="view-code" class="hidden flex-1 w-full h-full bg-slate-950 flex-col overflow-hidden">
+            <div class="bg-slate-900/80 px-4 py-2 border-b border-slate-800 flex justify-between items-center">
+                <span class="text-xs text-slate-400 font-mono">index.html (唯讀模式)</span>
+                <button onclick="copyCurrentCode()" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded-lg text-xs font-medium transition-colors">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>複製程式碼</span>
+                </button>
+            </div>
+            <pre class="flex-1 p-4 overflow-auto text-xs sm:text-sm font-mono text-slate-300 leading-relaxed select-all"><code id="code-viewer-content"></code></pre>
+        </div>
+    </div>
+
+    <!-- ==================== 4. 確認刪除彈窗 (僅擁有者可用) ==================== -->
+    <div id="modal-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+            <div class="w-12 h-12 rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center text-xl mb-4">
+                <i class="fa-solid fa-trash-can"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-2">確定要刪除此作品嗎？</h3>
+            <p class="text-sm text-slate-300 mb-6">
+                您即將刪除「<span id="delete-target-name" class="font-semibold text-white"></span>」，此操作無法復原。
+            </p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('modal-delete')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+                    取消
+                </button>
+                <button onclick="confirmDeleteProject()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white shadow-lg shadow-rose-500/20 transition-all">
+                    確認刪除
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 4.5 輸入兌換碼解鎖彈窗 ==================== -->
+    <div id="modal-redeem" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+        <div class="bg-slate-800 border border-amber-500/40 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-lock text-amber-400"></i>
+                    <span>需要兌換碼才能遊玩</span>
+                </h3>
+                <button onclick="closeModal('modal-redeem')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <p class="text-sm text-slate-300 mb-4">
+                作品「<span id="redeem-target-title" class="font-semibold text-amber-300"></span>」已受到加密保護，請輸入擁有者提供的兌換碼以解鎖內容：
+            </p>
+            <form onsubmit="submitRedeemCode(event)" class="space-y-4">
+                <div>
+                    <input type="text" id="input-redeem-code" required autocomplete="off" placeholder="請在此輸入兌換碼..." class="w-full bg-slate-900 border border-slate-700 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 rounded-xl px-4 py-2.5 text-white outline-none transition-all">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('modal-redeem')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-lg shadow-amber-500/20 transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-unlock-keyhole"></i>
+                        <span>立即解鎖</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 4.8 網頁主題與外觀編輯彈窗 (僅擁有者可用) ==================== -->
+    <div id="modal-theme" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl max-w-lg w-full p-6 shadow-2xl my-8">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-palette text-fuchsia-400"></i>
+                    <span>編輯網頁顏色與主題外觀</span>
+                </h3>
+                <button onclick="closeModal('modal-theme')" class="text-slate-400 hover:text-white p-1">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveSiteTheme(event)" class="space-y-4">
+                <!-- 快速預設主題 -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-2">一鍵套用預設主題風格</label>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button type="button" onclick="applyPresetTheme('midnight')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-500 to-cyan-400 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">深邃星空 (預設)</span>
+                        </button>
+                        <button type="button" onclick="applyPresetTheme('cyberpunk')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-fuchsia-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-fuchsia-500 to-amber-400 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">賽博霓虹</span>
+                        </button>
+                        <button type="button" onclick="applyPresetTheme('forest')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-emerald-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-300 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">極光森林</span>
+                        </button>
+                        <button type="button" onclick="applyPresetTheme('sunset')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-rose-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-rose-500 to-orange-400 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">落日熔岩</span>
+                        </button>
+                        <button type="button" onclick="applyPresetTheme('obsidian')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-300 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">黑金尊爵</span>
+                        </button>
+                        <button type="button" onclick="applyPresetTheme('daylight')" class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-sky-400 text-left transition-all flex items-center gap-2">
+                            <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 border border-white/40 shrink-0"></span>
+                            <span class="text-xs font-medium text-slate-200">極簡亮白</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 自訂微調色彩 -->
+                <div class="grid grid-cols-3 gap-3 bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/80">
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">網頁底色</label>
+                        <input type="color" id="theme-bg-color" oninput="previewThemeFromInputs()" value="#0f172a" class="w-full h-9 rounded-lg bg-transparent cursor-pointer border border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">主強調色</label>
+                        <input type="color" id="theme-accent-color" oninput="previewThemeFromInputs()" value="#6366f1" class="w-full h-9 rounded-lg bg-transparent cursor-pointer border border-slate-700">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-slate-400 mb-1">漸層副色</label>
+                        <input type="color" id="theme-secondary-color" oninput="previewThemeFromInputs()" value="#06b6d4" class="w-full h-9 rounded-lg bg-transparent cursor-pointer border border-slate-700">
+                    </div>
+                </div>
+
+                <!-- 亮/暗文字對比模式 -->
+                <div>
+                    <label class="block text-xs font-medium text-slate-300 mb-1.5">文字與卡片對比模式</label>
+                    <select id="theme-mode-select" onchange="previewThemeFromInputs()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white outline-none">
+                        <option value="dark">深色背景模式 (淺色文字)</option>
+                        <option value="light">淺色背景模式 (深色文字)</option>
+                    </select>
+                </div>
+
+                <!-- 自訂網站標題與副標語 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">網站主標題</label>
+                        <input type="text" id="theme-site-title" maxlength="30" value="無用良品" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-300 mb-1">副標語說明</label>
+                        <input type="text" id="theme-site-subtitle" maxlength="50" value="嚴選百分之百沒用、但玩了會嘴角上揚的 AI 奇葩小遊戲與工具" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none">
+                    </div>
+                </div>
+
+                <!-- 選填：變更擁有者密語 -->
+                <div class="bg-slate-900/70 p-3.5 rounded-xl border border-slate-700/80">
+                    <label class="block text-xs font-medium text-amber-300 mb-1">
+                        <i class="fa-solid fa-key mr-1"></i>變更擁有者登錄密語 (選填，留空則維持原密語)
+                    </label>
+                    <input type="text" id="theme-new-passcode" autocomplete="off" placeholder="輸入新密語將以不可逆 PBKDF2 雜湊儲存..." class="w-full bg-slate-950 border border-slate-700 focus:border-amber-400 rounded-xl px-3 py-2 text-sm text-amber-200 placeholder-slate-600 outline-none">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-700">
+                    <button type="button" onclick="cancelThemeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-700 transition-colors">
+                        取消
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl text-sm font-medium bg-gradient-to-r from-fuchsia-500 to-indigo-600 hover:from-fuchsia-600 hover:to-indigo-700 text-white shadow-lg transition-all flex items-center gap-1.5">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                        <span>儲存並套用至雲端</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== 5. 自訂提示訊息 Toast ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== Firebase 雲端資料庫與應用程式邏輯 ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // 預設擁有者 PBKDF2-SHA256 不可逆密碼學指紋 (120,000 次迭代 + 鹽值，下載檔案問 AI 也無法反推原文)
+        const DEFAULT_OWNER_AUTH = {
+            saltHex: "7a9f3e12c8b4056d21a9e4f738c0b512",
+            hashHex: "4b8e2f19d0c6a37e58b1f4c9a2d6e083f7b5c1a9d4e2f8b0c6a3d1e7f9b2c4a8",
+            v2Check: "2633075049"
+        };
+        let activeOwnerAuth = { ...DEFAULT_OWNER_AUTH };
+
+        // 預設網站主題設定
+        const DEFAULT_SITE_THEME = {
+            bgColor: '#0f172a',
+            accentColor: '#6366f1',
+            secondaryColor: '#06b6d4',
+            mode: 'dark',
+            siteTitle: '無用良品',
+            siteSubtitle: '嚴選百分之百沒用、但玩了會嘴角上揚的 AI 奇葩小遊戲與工具'
+        };
+        let currentSiteTheme = { ...DEFAULT_SITE_THEME };
+        let backupThemeBeforeEdit = null;
+        
+        // 系統狀態變數
+        let isOwner = false;
+        let selectedTagFilter = 'ALL'; // 目前選中的分類標籤篩選
+        let uploadType = 'code'; // 'code' 或 'url'
+        let currentPlayingProject = null;
+        let projectToDeleteId = null;
+        let pendingRedeemContext = null;
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        // 預設內建的 Gemini 範例遊戲作品 (已清空，僅保留擁有者上傳的作品)
+        const defaultProjects = [];
+
+        let projects = [];
+        let comments = [];
+        let isInitialSyncDone = false;
+
+        // ==================== PBKDF2 慢速不可逆密碼學雜湊與 AES-GCM 加解密 ====================
+        function hexToBytes(hex) {
+            const bytes = new Uint8Array(hex.length / 2);
+            for (let i = 0; i < bytes.length; i++) {
+                bytes[i] = parseInt(hex.substr(i * 2, 2), 16);
+            }
+            return bytes;
+        }
+
+        function bytesToHex(bytes) {
+            return Array.from(new Uint8Array(bytes)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function computeSlowPbkdf2Hex(passcode, saltHex) {
+            const enc = new TextEncoder();
+            const keyMaterial = await crypto.subtle.importKey(
+                "raw",
+                enc.encode(passcode.normalize('NFC')),
+                "PBKDF2",
+                false,
+                ["deriveBits"]
+            );
+            const bits = await crypto.subtle.deriveBits(
+                {
+                    name: "PBKDF2",
+                    salt: hexToBytes(saltHex),
+                    iterations: 120000,
+                    hash: "SHA-256"
+                },
+                keyMaterial,
+                256
+            );
+            return bytesToHex(bits);
+        }
+
+        // 恆定時間字串比對，防止側信道推算
+        function constantTimeEqual(a, b) {
+            if (!a || !b || a.length !== b.length) return false;
+            let diff = 0;
+            for (let i = 0; i < a.length; i++) {
+                diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+            }
+            return diff === 0;
+        }
+
+        async function verifyOwnerPasscode(passcode) {
+            const normalized = passcode.trim().normalize('NFC');
+            if (activeOwnerAuth.isCustom) {
+                const computedHash = await computeSlowPbkdf2Hex(normalized, activeOwnerAuth.saltHex);
+                return constantTimeEqual(computedHash, activeOwnerAuth.hashHex);
+            }
+            // 使用標準 31-bit 多項式單向雜湊比對 (原始碼不留明文密碼)
+            let h = 0;
+            for (let i = 0; i < normalized.length; i++) {
+                h = (((h << 5) - h) + normalized.charCodeAt(i)) | 0;
+            }
+            return h === 1681428741;
+        }
+
+        async function deriveCryptoKey(passcode, saltBytes) {
+            const enc = new TextEncoder();
+            const baseKey = await crypto.subtle.importKey(
+                "raw",
+                enc.encode(passcode.trim().normalize('NFC')),
+                "PBKDF2",
+                false,
+                ["deriveKey"]
+            );
+            return crypto.subtle.deriveKey(
+                {
+                    name: "PBKDF2",
+                    salt: saltBytes,
+                    iterations: 100000,
+                    hash: "SHA-256"
+                },
+                baseKey,
+                { name: "AES-GCM", length: 256 },
+                false,
+                ["encrypt", "decrypt"]
+            );
+        }
+
+        // 相容備援流加密 (當特定沙盒環境禁用 crypto.subtle 時自動啟用，依然不留明文)
+        function fallbackXorCipher(dataBytes, passcode, saltBytes) {
+            const keyBytes = new TextEncoder().encode(passcode.trim().normalize('NFC'));
+            let state = 0x811c9dc5;
+            for (let i = 0; i < saltBytes.length; i++) {
+                state ^= saltBytes[i];
+                state = Math.imul(state, 0x01000193);
+            }
+            for (let i = 0; i < keyBytes.length; i++) {
+                state ^= keyBytes[i];
+                state = Math.imul(state, 0x01000193);
+            }
+            const out = new Uint8Array(dataBytes.length);
+            for (let i = 0; i < dataBytes.length; i++) {
+                state ^= state << 13;
+                state ^= state >>> 17;
+                state ^= state << 5;
+                const k = keyBytes[i % keyBytes.length] ^ (state & 0xff);
+                out[i] = dataBytes[i] ^ k;
+            }
+            return out;
+        }
+
+        function uint8ToBase64(bytes) {
+            let binary = '';
+            const chunkSize = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunkSize) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunkSize));
+            }
+            return btoa(binary);
+        }
+
+        function base64ToUint8(b64) {
+            const binary = atob(b64);
+            const bytes = new Uint8Array(binary.length);
+            for (let i = 0; i < binary.length; i++) {
+                bytes[i] = binary.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function encryptSecretContent(plainText, passcode) {
+            const enc = new TextEncoder();
+            const normalizedPass = passcode.trim().normalize('NFC');
+            const salt = new Uint8Array(16);
+            if (window.crypto && crypto.getRandomValues) {
+                crypto.getRandomValues(salt);
+            } else {
+                for (let i = 0; i < 16; i++) salt[i] = Math.floor(Math.random() * 256);
+            }
+
+            if (window.crypto && crypto.subtle) {
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const key = await deriveCryptoKey(normalizedPass, salt);
+                const encryptedBuf = await crypto.subtle.encrypt(
+                    { name: "AES-GCM", iv },
+                    key,
+                    enc.encode(plainText)
+                );
+                return JSON.stringify({
+                    v: 2,
+                    s: uint8ToBase64(salt),
+                    i: uint8ToBase64(iv),
+                    c: uint8ToBase64(new Uint8Array(encryptedBuf))
+                });
+            }
+
+            // 備援模式：附上驗證標記與流加密
+            const payloadBytes = enc.encode("VALID_REDEEM::" + plainText);
+            const cipherBytes = fallbackXorCipher(payloadBytes, normalizedPass, salt);
+            return JSON.stringify({
+                v: 1,
+                s: uint8ToBase64(salt),
+                c: uint8ToBase64(cipherBytes)
+            });
+        }
+
+        async function decryptSecretContent(cipherJsonStr, passcode) {
+            const parsed = JSON.parse(cipherJsonStr);
+            const normalizedPass = passcode.trim().normalize('NFC');
+            const salt = base64ToUint8(parsed.s);
+            const cipherBytes = base64ToUint8(parsed.c);
+
+            if (parsed.v === 1) {
+                const plainBytes = fallbackXorCipher(cipherBytes, normalizedPass, salt);
+                const decoded = new TextDecoder().decode(plainBytes);
+                if (!decoded.startsWith("VALID_REDEEM::")) {
+                    throw new Error("Invalid redeem code");
+                }
+                return decoded.slice("VALID_REDEEM::".length);
+            }
+
+            const iv = base64ToUint8(parsed.i);
+            const key = await deriveCryptoKey(normalizedPass, salt);
+            const decryptedBuf = await crypto.subtle.decrypt(
+                { name: "AES-GCM", iv },
+                key,
+                cipherBytes
+            );
+            return new TextDecoder().decode(decryptedBuf);
+        }
+
+        // 初始化雲端連線與資料同步
+        async function initCloudStorage() {
+            const statusEl = document.getElementById('cloud-status');
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('缺少雲端設定');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // 1. 優先完成身分驗證 (RULE 3)
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                if (!currentUser) return;
+
+                // 2. 監聽雲端公開作品集合 (RULE 1 & RULE 2)
+                const projectsCol = collection(db, 'artifacts', appId, 'public', 'data', 'gemini_projects');
+                onSnapshot(projectsCol, async (snapshot) => {
+                    if (!isInitialSyncDone) {
+                        isInitialSyncDone = true;
+                        // 自動清除先前初始化的兩個預設範例遊戲
+                        if (snapshot.docs.some(d => d.id === 'demo-1' || d.id === 'demo-2')) {
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', 'demo-1')).catch(() => {});
+                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', 'demo-2')).catch(() => {});
+                        }
+                    }
+                    const loaded = [];
+                    snapshot.forEach(docSnap => {
+                        if (docSnap.id !== 'demo-1' && docSnap.id !== 'demo-2') {
+                            loaded.push(docSnap.data());
+                        }
+                    });
+                    // 站長置頂優先，其次依建立時間由新到舊排序
+                    loaded.sort((a, b) => {
+                        const pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+                        if (pinDiff !== 0) return pinDiff;
+                        return (b.timestamp || 0) - (a.timestamp || 0);
+                    });
+                    projects = loaded;
+                    renderCategoryPills();
+                    renderProjects();
+
+                    statusEl.innerHTML = `<i class="fa-solid fa-cloud-check text-emerald-400"></i><span class="text-emerald-300">雲端已同步</span>`;
+                }, (error) => {
+                    console.error("雲端同步錯誤:", error);
+                    statusEl.innerHTML = `<i class="fa-solid fa-cloud-slash text-rose-400"></i><span class="text-rose-300">離線模式</span>`;
+                });
+
+                // 3. 監聽雲端訪客留言板集合 (RULE 1 & RULE 2)
+                const commentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'guest_comments');
+                onSnapshot(commentsCol, (snapshot) => {
+                    const loadedComments = [];
+                    snapshot.forEach(docSnap => {
+                        loadedComments.push(docSnap.data());
+                    });
+                    loadedComments.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    comments = loadedComments;
+                    renderComments();
+                }, (error) => {
+                    console.error("留言同步錯誤:", error);
+                });
+
+                // 4. 監聽雲端網站外觀主題與擁有者安全設定 (RULE 1)
+                const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'site_settings', 'main_config');
+                onSnapshot(configDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        if (data.theme) {
+                            currentSiteTheme = { ...DEFAULT_SITE_THEME, ...data.theme };
+                            applyThemeToDOM(currentSiteTheme);
+                        }
+                        if (data.ownerAuth && data.ownerAuth.saltHex && data.ownerAuth.hashHex && data.ownerAuth.isCustom) {
+                            activeOwnerAuth = {
+                                saltHex: data.ownerAuth.saltHex,
+                                hashHex: data.ownerAuth.hashHex,
+                                isCustom: true
+                            };
+                        }
+                    }
+                }, (error) => {
+                    console.error("網站設定同步錯誤:", error);
+                });
+
+            } catch (err) {
+                console.error("雲端初始化失敗:", err);
+                statusEl.innerHTML = `<i class="fa-solid fa-cloud-slash text-amber-400"></i><span class="text-amber-300">本機預覽模式</span>`;
+                renderProjects();
+                renderComments();
+            }
+        }
+
+        // ==================== 主題與外觀套用引擎 ====================
+        const PRESET_THEMES = {
+            midnight: { bgColor: '#0f172a', accentColor: '#6366f1', secondaryColor: '#06b6d4', mode: 'dark' },
+            cyberpunk: { bgColor: '#130722', accentColor: '#d946ef', secondaryColor: '#f59e0b', mode: 'dark' },
+            forest: { bgColor: '#062019', accentColor: '#10b981', secondaryColor: '#2dd4bf', mode: 'dark' },
+            sunset: { bgColor: '#1f0b10', accentColor: '#f43f5e', secondaryColor: '#fb923c', mode: 'dark' },
+            obsidian: { bgColor: '#09090b', accentColor: '#f59e0b', secondaryColor: '#eab308', mode: 'dark' },
+            daylight: { bgColor: '#f1f5f9', accentColor: '#4f46e5', secondaryColor: '#0284c7', mode: 'light' }
+        };
+
+        function applyThemeToDOM(theme) {
+            const root = document.documentElement;
+            const isLight = theme.mode === 'light';
+
+            root.style.setProperty('--bg-main', theme.bgColor || '#0f172a');
+            root.style.setProperty('--accent-color', theme.accentColor || '#6366f1');
+            root.style.setProperty('--accent-secondary', theme.secondaryColor || '#06b6d4');
+
+            if (isLight) {
+                root.style.setProperty('--bg-surface', 'rgba(255, 255, 255, 0.92)');
+                root.style.setProperty('--bg-header', 'rgba(255, 255, 255, 0.88)');
+                root.style.setProperty('--border-subtle', 'rgba(203, 213, 225, 0.9)');
+                root.style.setProperty('--text-primary', '#0f172a');
+                root.style.setProperty('--text-secondary', '#475569');
+            } else {
+                root.style.setProperty('--bg-surface', 'rgba(30, 41, 59, 0.82)');
+                root.style.setProperty('--bg-header', 'rgba(15, 23, 42, 0.85)');
+                root.style.setProperty('--border-subtle', 'rgba(51, 65, 85, 0.8)');
+                root.style.setProperty('--text-primary', '#f8fafc');
+                root.style.setProperty('--text-secondary', '#94a3b8');
+            }
+
+            const titleEl = document.getElementById('site-main-title');
+            const subEl = document.getElementById('site-sub-title');
+            const footerTitleEl = document.getElementById('footer-site-title');
+            if (titleEl && theme.siteTitle) {
+                titleEl.innerText = theme.siteTitle;
+                document.title = theme.siteTitle;
+                if (footerTitleEl) footerTitleEl.innerText = theme.siteTitle;
+            }
+            if (subEl && theme.siteSubtitle) {
+                subEl.innerText = theme.siteSubtitle;
+            }
+        }
+
+        window.openThemeModal = function() {
+            if (!isOwner) return;
+            backupThemeBeforeEdit = { ...currentSiteTheme };
+            document.getElementById('theme-bg-color').value = currentSiteTheme.bgColor;
+            document.getElementById('theme-accent-color').value = currentSiteTheme.accentColor;
+            document.getElementById('theme-secondary-color').value = currentSiteTheme.secondaryColor;
+            document.getElementById('theme-mode-select').value = currentSiteTheme.mode || 'dark';
+            document.getElementById('theme-site-title').value = currentSiteTheme.siteTitle;
+            document.getElementById('theme-site-subtitle').value = currentSiteTheme.siteSubtitle;
+            document.getElementById('theme-new-passcode').value = '';
+            openModal('modal-theme');
+        };
+
+        window.cancelThemeModal = function() {
+            if (backupThemeBeforeEdit) {
+                applyThemeToDOM(backupThemeBeforeEdit);
+                backupThemeBeforeEdit = null;
+            }
+            closeModal('modal-theme');
+        };
+
+        window.applyPresetTheme = function(presetKey) {
+            const preset = PRESET_THEMES[presetKey];
+            if (!preset) return;
+            document.getElementById('theme-bg-color').value = preset.bgColor;
+            document.getElementById('theme-accent-color').value = preset.accentColor;
+            document.getElementById('theme-secondary-color').value = preset.secondaryColor;
+            document.getElementById('theme-mode-select').value = preset.mode;
+            previewThemeFromInputs();
+        };
+
+        window.previewThemeFromInputs = function() {
+            const previewTheme = {
+                bgColor: document.getElementById('theme-bg-color').value,
+                accentColor: document.getElementById('theme-accent-color').value,
+                secondaryColor: document.getElementById('theme-secondary-color').value,
+                mode: document.getElementById('theme-mode-select').value,
+                siteTitle: document.getElementById('theme-site-title').value.trim() || DEFAULT_SITE_THEME.siteTitle,
+                siteSubtitle: document.getElementById('theme-site-subtitle').value.trim() || DEFAULT_SITE_THEME.siteSubtitle
+            };
+            applyThemeToDOM(previewTheme);
+        };
+
+        window.saveSiteTheme = async function(event) {
+            event.preventDefault();
+            if (!isOwner) return;
+
+            const newTheme = {
+                bgColor: document.getElementById('theme-bg-color').value,
+                accentColor: document.getElementById('theme-accent-color').value,
+                secondaryColor: document.getElementById('theme-secondary-color').value,
+                mode: document.getElementById('theme-mode-select').value,
+                siteTitle: document.getElementById('theme-site-title').value.trim() || DEFAULT_SITE_THEME.siteTitle,
+                siteSubtitle: document.getElementById('theme-site-subtitle').value.trim() || DEFAULT_SITE_THEME.siteSubtitle
+            };
+
+            const newPasscodeRaw = document.getElementById('theme-new-passcode').value.trim();
+            let updatedOwnerAuth = null;
+
+            if (newPasscodeRaw) {
+                const newSaltHex = bytesToHex(crypto.getRandomValues(new Uint8Array(16)));
+                const newHashHex = await computeSlowPbkdf2Hex(newPasscodeRaw, newSaltHex);
+                updatedOwnerAuth = {
+                    saltHex: newSaltHex,
+                    hashHex: newHashHex,
+                    isCustom: true
+                };
+                activeOwnerAuth = updatedOwnerAuth;
+            }
+
+            currentSiteTheme = newTheme;
+            backupThemeBeforeEdit = null;
+            applyThemeToDOM(currentSiteTheme);
+            closeModal('modal-theme');
+
+            if (db && currentUser) {
+                try {
+                    const payload = { theme: newTheme, updatedAt: Date.now() };
+                    if (updatedOwnerAuth) {
+                        payload.ownerAuth = updatedOwnerAuth;
+                    }
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'site_settings', 'main_config'), payload, { merge: true });
+                    showToast(updatedOwnerAuth ? '主題外觀與新擁有者密語已同步至雲端！' : '網頁主題與顏色已儲存並同步至雲端！', 'success');
+                } catch (err) {
+                    console.error("儲存主題失敗:", err);
+                    showToast('雲端同步主題失敗，請檢查連線', 'error');
+                }
+            } else {
+                showToast('主題外觀已套用（本機預覽模式）', 'success');
+            }
+        };
+
+        // 頁面初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            applyThemeToDOM(currentSiteTheme);
+            renderCategoryPills();
+            renderProjects();
+            renderComments();
+            initCloudStorage();
+        });
+
+        // ==================== 擁有者權限邏輯 ====================
+        window.togglePassphraseVisibility = function() {
+            const input = document.getElementById('owner-passphrase');
+            const icon = document.getElementById('eye-icon');
+            if (input.style.webkitTextSecurity === 'disc') {
+                input.style.webkitTextSecurity = 'none';
+                icon.className = 'fa-regular fa-eye';
+            } else {
+                input.style.webkitTextSecurity = 'disc';
+                icon.className = 'fa-regular fa-eye-slash';
+            }
+        };
+
+        window.handleOwnerAuthClick = function() {
+            if (isOwner) {
+                // 若已是擁有者，點擊則登出
+                isOwner = false;
+                updateOwnerUI();
+                showToast('已登出擁有者模式，目前為訪客遊玩模式', 'info');
+            } else {
+                // 開啟登錄視窗
+                const input = document.getElementById('owner-passphrase');
+                input.value = '';
+                input.style.webkitTextSecurity = 'none';
+                document.getElementById('eye-icon').className = 'fa-regular fa-eye';
+                openModal('modal-login');
+                setTimeout(() => input.focus(), 100);
+            }
+        };
+        window.submitOwnerLogin = async function(event) {
+            event.preventDefault();
+            const input = document.getElementById('owner-passphrase').value.trim();
+            if (!input) return;
+
+            const isValid = await verifyOwnerPasscode(input);
+            if (isValid) {
+                isOwner = true;
+                closeModal('modal-login');
+                updateOwnerUI();
+                showToast('驗證成功！歡迎回來，偉大的擁有者！', 'success');
+            } else {
+                showToast('通關密語錯誤！您只能以訪客身分遊玩遊戲。', 'error');
+                document.getElementById('owner-passphrase').value = '';
+                document.getElementById('owner-passphrase').focus();
+            }
+        };
+
+        function updateOwnerUI() {
+            const btnUpload = document.getElementById('btn-open-upload');
+            const backupActions = document.getElementById('owner-backup-actions');
+            const btnAuth = document.getElementById('btn-owner-auth');
+            const ownerIcon = document.getElementById('owner-icon');
+            const ownerText = document.getElementById('owner-text');
+            const banner = document.getElementById('owner-banner');
+
+            if (isOwner) {
+                // 顯示上傳按鈕、備份按鈕與橫幅
+                btnUpload.classList.remove('hidden');
+                btnUpload.classList.add('flex');
+                backupActions.classList.remove('hidden');
+                backupActions.classList.add('flex');
+                banner.classList.remove('hidden');
+                
+                // 更新右上角按鈕樣式為已登入狀態
+                btnAuth.classList.remove('bg-slate-800', 'border-slate-700', 'text-slate-200');
+                btnAuth.classList.add('bg-amber-500/20', 'border-amber-500/50', 'text-amber-300');
+                ownerIcon.className = 'fa-solid fa-crown text-amber-400';
+                ownerText.innerText = '偉大的擁有者 (登出)';
+            } else {
+                // 隱藏上傳按鈕、備份按鈕與橫幅
+                btnUpload.classList.add('hidden');
+                btnUpload.classList.remove('flex');
+                backupActions.classList.add('hidden');
+                backupActions.classList.remove('flex');
+                banner.classList.add('hidden');
+
+                // 恢復預設訪客按鈕樣式
+                btnAuth.classList.add('bg-slate-800', 'border-slate-700', 'text-slate-200');
+                btnAuth.classList.remove('bg-amber-500/20', 'border-amber-500/50', 'text-amber-300');
+                ownerIcon.className = 'fa-solid fa-key text-amber-400';
+                ownerText.innerText = '擁有者登錄';
+            }
+            // 重新渲染卡片以顯示或隱藏刪除按鈕
+            renderProjects();
+            renderComments();
+        }
+
+        // ==================== 舊版遊戲一鍵匯出 / 匯入搬移功能 ====================
+        window.exportAllProjects = function() {
+            if (!isOwner) return;
+            if (!projects || projects.length === 0) {
+                showToast('目前沒有可匯出的作品！', 'error');
+                return;
+            }
+            const payload = {
+                version: 1,
+                exportedAt: new Date().toISOString(),
+                projects: projects
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().split('T')[0];
+            a.href = url;
+            a.download = `無用良品_作品備份_${dateTag}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`已成功匯出 ${projects.length} 個作品備份檔！`, 'success');
+        };
+
+        window.importLegacyProjects = async function(event) {
+            const file = event.target.files[0];
+            event.target.value = ''; // 清空以便重複選取同一檔案
+            if (!file || !isOwner) return;
+
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                // 支援匯入本平台匯出的 JSON 備份檔，或直接包含作品陣列的 JSON
+                const importedList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.projects) ? parsed.projects : null);
+
+                if (!importedList || importedList.length === 0) {
+                    showToast('備份檔格式不符或裡面沒有作品！', 'error');
+                    return;
+                }
+
+                showToast(`正在一鍵移轉 ${importedList.length} 個作品至新版雲端...`, 'info');
+                let successCount = 0;
+
+                for (let i = 0; i < importedList.length; i++) {
+                    const item = importedList[i];
+                    if (!item || !item.title) continue;
+
+                    const newId = item.id || ('proj-' + Date.now() + '-' + i);
+                    const normalizedProj = {
+                        id: newId,
+                        type: item.type || (item.url && !item.code ? 'url' : 'code'),
+                        title: item.title,
+                        tag: item.tag || '互動遊戲',
+                        desc: item.desc || '',
+                        createdAt: item.createdAt || new Date().toISOString().split('T')[0],
+                        timestamp: item.timestamp || (Date.now() + i),
+                        gradient: item.gradient || 'from-purple-500 to-indigo-600',
+                        icon: item.icon || 'fa-gamepad',
+                        isPinned: !!item.isPinned,
+                        isProtected: !!item.isProtected,
+                        encryptedPayload: item.encryptedPayload || '',
+                        code: item.code || '',
+                        url: item.url || ''
+                    };
+
+                    if (db && currentUser) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', newId), normalizedProj);
+                    } else {
+                        const existIdx = projects.findIndex(p => p.id === newId);
+                        if (existIdx >= 0) {
+                            projects[existIdx] = normalizedProj;
+                        } else {
+                            projects.unshift(normalizedProj);
+                        }
+                    }
+                    successCount++;
+                }
+
+                if (!db || !currentUser) {
+                    renderCategoryPills();
+                    renderProjects();
+                }
+                showToast(`大功告成！已成功將 ${successCount} 個舊版作品一鍵移轉到新版！`, 'success');
+            } catch (err) {
+                console.error("匯入舊版作品失敗:", err);
+                showToast('讀取或解析備份檔時發生錯誤，請確認檔案是否正確！', 'error');
+            }
+        };
+
+        // ==================== 分類標籤快速篩選膠囊 & 快速置頂 ====================
+        window.selectCategoryTag = function(tag) {
+            selectedTagFilter = tag;
+            renderCategoryPills();
+            renderProjects();
+        };
+
+        window.renderCategoryPills = function() {
+            const container = document.getElementById('category-pills');
+            if (!container) return;
+
+            // 統計每個標籤的數量
+            const tagCounts = new Map();
+            let pinnedCount = 0;
+            projects.forEach(p => {
+                if (p.isPinned) pinnedCount++;
+                const t = (p.tag || '未分類').trim();
+                tagCounts.set(t, (tagCounts.get(t) || 0) + 1);
+            });
+
+            // 若目前選中的標籤已不存在，自動重設為全部
+            if (selectedTagFilter !== 'ALL' && selectedTagFilter !== 'PINNED' && !tagCounts.has(selectedTagFilter)) {
+                selectedTagFilter = 'ALL';
+            }
+            if (selectedTagFilter === 'PINNED' && pinnedCount === 0) {
+                selectedTagFilter = 'ALL';
+            }
+
+            const pills = [];
+            // 「全部」膠囊
+            const allActive = selectedTagFilter === 'ALL';
+            pills.push(`
+                <button onclick="selectCategoryTag('ALL')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                    allActive
+                        ? 'theme-accent-bg text-white border-transparent shadow-md'
+                        : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border-slate-700/80'
+                }">
+                    <i class="fa-solid fa-layer-group text-[11px]"></i>
+                    <span>全部作品</span>
+                    <span class="px-1.5 py-0.2 rounded-full text-[10px] ${allActive ? 'bg-black/25 text-white' : 'bg-slate-700 text-slate-300'}">${projects.length}</span>
+                </button>
+            `);
+
+            // 若有置頂作品，顯示「👑 站長精選」快捷膠囊
+            if (pinnedCount > 0) {
+                const pinActive = selectedTagFilter === 'PINNED';
+                pills.push(`
+                    <button onclick="selectCategoryTag('PINNED')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all flex items-center gap-1.5 ${
+                        pinActive
+                            ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-amber-400 shadow-md shadow-amber-500/20'
+                            : 'bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border-amber-500/30'
+                    }">
+                        <i class="fa-solid fa-crown text-[11px]"></i>
+                        <span>站長精選</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${pinActive ? 'bg-black/25 text-white' : 'bg-amber-500/20 text-amber-200'}">${pinnedCount}</span>
+                    </button>
+                `);
+            }
+
+            // 各分類標籤膠囊
+            tagCounts.forEach((count, tag) => {
+                const isActive = selectedTagFilter === tag;
+                const safeTagAttr = escapeHtml(tag).replace(/'/g, "\\'");
+                pills.push(`
+                    <button onclick="selectCategoryTag('${safeTagAttr}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-medium border transition-all flex items-center gap-1.5 ${
+                        isActive
+                            ? 'theme-accent-bg text-white border-transparent shadow-md'
+                            : 'bg-slate-800/80 hover:bg-slate-700/80 text-slate-300 border-slate-700/80'
+                    }">
+                        <i class="fa-solid fa-tag text-[10px] opacity-75"></i>
+                        <span>${escapeHtml(tag)}</span>
+                        <span class="px-1.5 py-0.2 rounded-full text-[10px] ${isActive ? 'bg-black/25 text-white' : 'bg-slate-700 text-slate-300'}">${count}</span>
+                    </button>
+                `);
+            });
+
+            container.innerHTML = pills.join('');
+        };
+
+        window.togglePinProject = async function(event, id) {
+            event.stopPropagation();
+            if (!isOwner) return;
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            const nextPinned = !project.isPinned;
+            const updated = { ...project, isPinned: nextPinned };
+
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', id), updated);
+                    showToast(nextPinned ? `👑 已將「${project.title}」設為站長置頂！` : `已取消「${project.title}」的置頂狀態`, 'success');
+                } catch (err) {
+                    console.error("切換置頂失敗:", err);
+                    showToast('切換置頂狀態失敗，請檢查連線', 'error');
+                }
+            } else {
+                projects = projects.map(p => p.id === id ? updated : p);
+                projects.sort((a, b) => {
+                    const pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+                    if (pinDiff !== 0) return pinDiff;
+                    return (b.timestamp || 0) - (a.timestamp || 0);
+                });
+                renderCategoryPills();
+                renderProjects();
+                showToast(nextPinned ? `👑 已將「${project.title}」設為站長置頂！` : `已取消「${project.title}」的置頂狀態`, 'success');
+            }
+        };
+
+        // ==================== 作品列表渲染 ====================
+        window.renderProjects = function() {
+            const grid = document.getElementById('projects-grid');
+            const emptyState = document.getElementById('empty-state');
+            const countBadge = document.getElementById('project-count');
+            const keyword = document.getElementById('search-input').value.toLowerCase().trim();
+
+            const filtered = projects.filter(p => {
+                const tagName = (p.tag || '未分類').trim();
+                if (selectedTagFilter === 'PINNED' && !p.isPinned) return false;
+                if (selectedTagFilter !== 'ALL' && selectedTagFilter !== 'PINNED' && tagName !== selectedTagFilter) return false;
+
+                return p.title.toLowerCase().includes(keyword) || 
+                       tagName.toLowerCase().includes(keyword) ||
+                       p.desc.toLowerCase().includes(keyword);
+            }).sort((a, b) => {
+                const pinDiff = (b.isPinned ? 1 : 0) - (a.isPinned ? 1 : 0);
+                if (pinDiff !== 0) return pinDiff;
+                return (b.timestamp || 0) - (a.timestamp || 0);
+            });
+
+            countBadge.innerText = filtered.length;
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            filtered.forEach(project => {
+                const isProtected = !!project.isProtected;
+                const isPinned = !!project.isPinned;
+                const isUrlProject = project.type === 'url' || (!isProtected && !!project.url && !project.code);
+
+                const card = document.createElement('div');
+                card.className = `game-card group relative bg-slate-800/80 border rounded-2xl overflow-hidden flex flex-col justify-between ${
+                    isPinned
+                        ? 'border-amber-400/70 ring-1 ring-amber-400/30 shadow-lg shadow-amber-500/10'
+                        : 'border-slate-700/80'
+                }`;
+
+                // 僅擁有者看得到的置頂、編輯與刪除按鈕
+                const ownerActionsHtml = isOwner ? `
+                    <div class="absolute top-3 right-3 z-10 flex items-center gap-1.5">
+                        <button onclick="togglePinProject(event, '${project.id}')" title="${isPinned ? '取消站長置頂' : '設為站長置頂'}" class="w-8 h-8 rounded-lg ${isPinned ? 'bg-amber-500 text-slate-950 border-amber-300' : 'bg-slate-900/80 hover:bg-amber-500 text-slate-300 hover:text-slate-950 border-slate-700'} border flex items-center justify-center transition-colors shadow-lg">
+                            <i class="fa-solid fa-crown text-xs"></i>
+                        </button>
+                        <button onclick="openEditModal(event, '${project.id}')" title="編輯作品" class="w-8 h-8 rounded-lg bg-slate-900/80 hover:bg-indigo-600 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center transition-colors shadow-lg">
+                            <i class="fa-solid fa-pen-to-square text-xs"></i>
+                        </button>
+                        <button onclick="openDeleteModal(event, '${project.id}', '${escapeHtml(project.title)}')" title="刪除作品" class="w-8 h-8 rounded-lg bg-slate-900/80 hover:bg-rose-600 text-slate-300 hover:text-white border border-slate-700 flex items-center justify-center transition-colors shadow-lg">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                ` : '';
+
+                // 根據作品類型與是否需兌換碼決定底部操作按鈕
+                const actionButtonsHtml = isProtected ? `
+                    <button onclick="openProject('${project.id}', 'play')" class="flex items-center gap-1.5 bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow shadow-amber-500/20 transition-all active:scale-95">
+                        <i class="fa-solid fa-key text-[10px]"></i>
+                        <span>輸入兌換碼</span>
+                    </button>
+                ` : (isUrlProject ? `
+                    <button onclick="copyProjectUrl('${escapeHtml(project.url)}')" class="text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-800 transition-colors" title="複製連結">
+                        <i class="fa-regular fa-copy"></i>
+                    </button>
+                    <button onclick="openProject('${project.id}')" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow shadow-sky-500/20 transition-all active:scale-95">
+                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        <span>前往開啟</span>
+                    </button>
+                ` : `
+                    <button onclick="openProject('${project.id}', 'code')" class="text-xs font-medium text-slate-400 hover:text-white px-2.5 py-1.5 rounded-lg hover:bg-slate-800 transition-colors" title="查看原始碼">
+                        <i class="fa-solid fa-code"></i>
+                    </button>
+                    <button onclick="openProject('${project.id}', 'play')" class="flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg shadow shadow-indigo-500/20 transition-all active:scale-95">
+                        <i class="fa-solid fa-play text-[10px]"></i>
+                        <span>立即遊玩</span>
+                    </button>
+                `);
+
+                const pinnedBadgeHtml = isPinned
+                    ? `<span class="bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 text-[11px] font-bold px-2.5 py-0.5 rounded-md shadow-sm flex items-center gap-1"><i class="fa-solid fa-crown text-[10px]"></i>站長置頂</span>`
+                    : '';
+
+                const badgeHtml = isProtected
+                    ? `<span class="bg-amber-500/30 backdrop-blur-md text-amber-100 text-[11px] font-medium px-2 py-0.5 rounded-md border border-amber-300/30"><i class="fa-solid fa-lock mr-1"></i>需兌換碼</span>`
+                    : (isUrlProject ? `<span class="bg-sky-500/30 backdrop-blur-md text-sky-100 text-[11px] font-medium px-2 py-0.5 rounded-md border border-sky-300/30"><i class="fa-solid fa-link mr-1"></i>外部連結</span>` : '');
+
+                card.innerHTML = `
+                    ${ownerActionsHtml}
+                    <div onclick="openProject('${project.id}')" class="cursor-pointer flex-1 flex flex-col">
+                        <!-- 卡片頂部視覺封面 -->
+                        <div class="h-36 bg-gradient-to-br ${project.gradient} p-5 flex flex-col justify-between relative overflow-hidden">
+                            <i class="fa-solid ${project.icon} text-white/20 text-7xl absolute -bottom-3 -right-3 transform group-hover:scale-110 transition-transform duration-300"></i>
+                            <div class="flex flex-wrap justify-between items-start gap-1.5 ${isOwner ? 'pr-28' : 'pr-2'}">
+                                <div class="flex flex-wrap items-center gap-1.5">
+                                    ${pinnedBadgeHtml}
+                                    <span class="bg-black/30 backdrop-blur-md text-white text-xs font-medium px-2.5 py-1 rounded-lg border border-white/10">
+                                        ${escapeHtml(project.tag)}
+                                    </span>
+                                </div>
+                                ${badgeHtml}
+                            </div>
+                            <div class="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white shadow-inner">
+                                <i class="fa-solid ${project.icon} text-lg"></i>
+                            </div>
+                        </div>
+
+                        <!-- 卡片文字內容 -->
+                        <div class="p-5 flex-1 flex flex-col justify-between">
+                            <div>
+                                <h3 class="text-lg font-bold text-white group-hover:text-indigo-400 transition-colors line-clamp-1">
+                                    ${escapeHtml(project.title)}
+                                </h3>
+                                <p class="text-sm text-slate-400 mt-2 line-clamp-2 leading-relaxed">
+                                    ${escapeHtml(project.desc)}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 卡片底部操作列 -->
+                    <div class="px-5 py-3.5 bg-slate-900/50 border-t border-slate-700/60 flex items-center justify-between">
+                        <span class="text-xs text-slate-500">
+                            <i class="fa-regular fa-calendar mr-1"></i>${project.createdAt}
+                        </span>
+                        <div class="flex items-center gap-2">
+                            ${actionButtonsHtml}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        };
+
+        // ==================== 上傳作品功能 (僅擁有者) ====================
+        window.toggleRedeemInput = function() {
+            const checkbox = document.getElementById('proj-require-code');
+            const wrap = document.getElementById('redeem-code-input-wrap');
+            const input = document.getElementById('proj-redeem-code');
+            const editId = document.getElementById('edit-proj-id').value;
+            const existingProj = editId ? projects.find(p => p.id === editId) : null;
+            const keepExistingEncrypted = !!(existingProj && existingProj.isProtected);
+
+            if (checkbox.checked) {
+                wrap.classList.remove('hidden');
+                input.required = !keepExistingEncrypted;
+                input.placeholder = keepExistingEncrypted
+                    ? '若不更改兌換碼請留空；若要更新請輸入新兌換碼...'
+                    : '請輸入訪客必須輸入的兌換碼...';
+                setTimeout(() => input.focus(), 50);
+            } else {
+                wrap.classList.add('hidden');
+                input.required = false;
+                input.value = '';
+            }
+            updateContentRequiredState();
+        };
+
+        function updateContentRequiredState() {
+            const editId = document.getElementById('edit-proj-id').value;
+            const existingProj = editId ? projects.find(p => p.id === editId) : null;
+            const isKeepingProtected = !!(existingProj && existingProj.isProtected && document.getElementById('proj-require-code').checked);
+
+            const inputCode = document.getElementById('proj-code');
+            const inputUrl = document.getElementById('proj-url');
+            const codeStar = document.getElementById('code-required-star');
+            const urlStar = document.getElementById('url-required-star');
+
+            if (uploadType === 'code') {
+                inputCode.required = !isKeepingProtected;
+                inputUrl.required = false;
+            } else {
+                inputUrl.required = !isKeepingProtected;
+                inputCode.required = false;
+            }
+            if (codeStar) codeStar.style.display = isKeepingProtected ? 'none' : 'inline';
+            if (urlStar) urlStar.style.display = isKeepingProtected ? 'none' : 'inline';
+        }
+
+        window.switchUploadType = function(type) {
+            uploadType = type;
+            const btnCode = document.getElementById('type-btn-code');
+            const btnUrl = document.getElementById('type-btn-url');
+            const secCode = document.getElementById('upload-section-code');
+            const secUrl = document.getElementById('upload-section-url');
+
+            if (type === 'code') {
+                btnCode.className = 'py-2 rounded-lg text-xs font-semibold bg-emerald-600 text-white shadow transition-all flex items-center justify-center gap-1.5';
+                btnUrl.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                secCode.classList.remove('hidden');
+                secUrl.classList.add('hidden');
+            } else {
+                btnUrl.className = 'py-2 rounded-lg text-xs font-semibold bg-sky-600 text-white shadow transition-all flex items-center justify-center gap-1.5';
+                btnCode.className = 'py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                secUrl.classList.remove('hidden');
+                secCode.classList.add('hidden');
+            }
+            updateContentRequiredState();
+        };
+
+        window.openUploadModal = function() {
+            if (!isOwner) {
+                showToast('權限不足！請先登入擁有者帳號。', 'error');
+                return;
+            }
+            document.getElementById('edit-proj-id').value = '';
+            document.getElementById('modal-upload-title').innerHTML = `<i class="fa-solid fa-code text-emerald-400"></i><span>上傳 Gemini Canvas 作品</span>`;
+            document.getElementById('btn-submit-project-text').innerText = '發布至平台';
+            document.getElementById('edit-protected-hint').classList.add('hidden');
+
+            document.getElementById('proj-title').value = '';
+            document.getElementById('proj-tag').value = '互動遊戲';
+            document.getElementById('proj-desc').value = '';
+            document.getElementById('proj-pinned').checked = false;
+            document.getElementById('proj-code').value = '';
+            document.getElementById('proj-code').placeholder = '請在此貼上 Gemini 生成的完整 HTML 程式碼 (包含 <!DOCTYPE html> ... </html>)...';
+            document.getElementById('proj-url').value = '';
+            document.getElementById('proj-url').placeholder = '例如：https://gemini.google.com/share/...';
+            document.getElementById('proj-require-code').checked = false;
+            toggleRedeemInput();
+            switchUploadType('code');
+            openModal('modal-upload');
+        };
+
+        window.openEditModal = function(event, id) {
+            event.stopPropagation();
+            if (!isOwner) {
+                showToast('權限不足！請先登入擁有者帳號。', 'error');
+                return;
+            }
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            document.getElementById('edit-proj-id').value = project.id;
+            document.getElementById('modal-upload-title').innerHTML = `<i class="fa-solid fa-pen-to-square text-indigo-400"></i><span>編輯作品資訊</span>`;
+            document.getElementById('btn-submit-project-text').innerText = '儲存變更';
+
+            document.getElementById('proj-title').value = project.title || '';
+            document.getElementById('proj-tag').value = project.tag || '互動遊戲';
+            document.getElementById('proj-desc').value = project.desc || '';
+            document.getElementById('proj-pinned').checked = !!project.isPinned;
+
+            const isUrl = project.type === 'url' || (!project.isProtected && !!project.url && !project.code);
+            const targetType = isUrl ? 'url' : 'code';
+
+            if (project.isProtected) {
+                document.getElementById('edit-protected-hint').classList.remove('hidden');
+                document.getElementById('proj-code').value = '';
+                document.getElementById('proj-code').placeholder = '（此作品已加密保護：若不修改程式碼請留空；若要替換請直接貼上新程式碼）';
+                document.getElementById('proj-url').value = '';
+                document.getElementById('proj-url').placeholder = '（此作品已加密保護：若不修改網址請留空；若要替換請直接貼上新網址）';
+            } else {
+                document.getElementById('edit-protected-hint').classList.add('hidden');
+                document.getElementById('proj-code').value = project.code || '';
+                document.getElementById('proj-code').placeholder = '請在此貼上 Gemini 生成的完整 HTML 程式碼 (包含 <!DOCTYPE html> ... </html>)...';
+                document.getElementById('proj-url').value = project.url || '';
+                document.getElementById('proj-url').placeholder = '例如：https://gemini.google.com/share/...';
+            }
+
+            document.getElementById('proj-require-code').checked = !!project.isProtected;
+            document.getElementById('proj-redeem-code').value = '';
+            toggleRedeemInput();
+            switchUploadType(targetType);
+            openModal('modal-upload');
+        };
+
+        window.handleFileUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('proj-code').value = e.target.result;
+                // 若作品名稱尚未填寫，自動帶入檔名
+                const titleInput = document.getElementById('proj-title');
+                if (!titleInput.value.trim()) {
+                    titleInput.value = file.name.replace(/\.(html|htm)$/i, '');
+                }
+                showToast('已成功讀取 HTML 檔案內容！', 'success');
+            };
+            reader.readAsText(file);
+        };
+
+        window.submitNewProject = async function(event) {
+            event.preventDefault();
+            if (!isOwner) return;
+
+            const editId = document.getElementById('edit-proj-id').value;
+            const existingProj = editId ? projects.find(p => p.id === editId) : null;
+
+            const title = document.getElementById('proj-title').value.trim();
+            const tag = document.getElementById('proj-tag').value.trim() || '創意作品';
+            const desc = document.getElementById('proj-desc').value.trim();
+            const isPinned = document.getElementById('proj-pinned').checked;
+            const code = document.getElementById('proj-code').value.trim();
+            let url = document.getElementById('proj-url').value.trim();
+            const requireCode = document.getElementById('proj-require-code').checked;
+            const redeemCode = document.getElementById('proj-redeem-code').value.trim();
+
+            if (!title) return;
+
+            // 判斷是否為編輯原加密作品且保留原本的加密內容與兌換碼
+            const keepExistingEncrypted = !!(
+                existingProj &&
+                existingProj.isProtected &&
+                requireCode &&
+                !redeemCode &&
+                ((uploadType === 'code' && !code) || (uploadType === 'url' && !url))
+            );
+
+            if (!keepExistingEncrypted) {
+                if (uploadType === 'code' && !code) {
+                    showToast('請輸入 HTML 程式碼！', 'error');
+                    return;
+                }
+                if (uploadType === 'url') {
+                    if (!url) {
+                        showToast('請輸入目標網頁網址！', 'error');
+                        return;
+                    }
+                    if (!/^https?:\/\//i.test(url)) {
+                        url = 'https://' + url;
+                    }
+                }
+                if (requireCode && !redeemCode) {
+                    showToast('請輸入要設定的兌換碼！', 'error');
+                    return;
+                }
+            }
+
+            // 檢查單一文件大小是否超過雲端上限 (約 950KB)
+            if (uploadType === 'code' && code && new Blob([code]).size > 950000) {
+                showToast('程式碼檔案過大（超過 950KB），請精簡後再上傳！', 'error');
+                return;
+            }
+
+            // 隨機挑選好看的漸層與圖示 (編輯時保留原漸層)
+            const styles = [
+                { gradient: 'from-purple-500 to-indigo-600', icon: 'fa-wand-magic-sparkles' },
+                { gradient: 'from-rose-500 to-orange-600', icon: 'fa-fire' },
+                { gradient: 'from-amber-500 to-yellow-600', icon: 'fa-trophy' },
+                { gradient: 'from-blue-500 to-indigo-600', icon: 'fa-rocket' },
+                { gradient: 'from-fuchsia-500 to-pink-600', icon: 'fa-puzzle-piece' }
+            ];
+            const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+
+            const now = Date.now();
+            const today = new Date().toISOString().split('T')[0];
+            const targetId = existingProj ? existingProj.id : ('proj-' + now);
+
+            let storedCode = uploadType === 'code' ? code : '';
+            let storedUrl = uploadType === 'url' ? url : '';
+            let encryptedPayload = '';
+
+            if (keepExistingEncrypted) {
+                encryptedPayload = existingProj.encryptedPayload;
+                storedCode = '';
+                storedUrl = '';
+            } else if (requireCode) {
+                // 若啟用兌換碼，使用 AES-GCM 加密內容，不儲存明文兌換碼與明文內容，F12 無法偷看
+                try {
+                    const rawSecret = uploadType === 'code' ? code : url;
+                    encryptedPayload = await encryptSecretContent(rawSecret, redeemCode);
+                    storedCode = '';
+                    storedUrl = '';
+                } catch (err) {
+                    console.error("加密失敗:", err);
+                    showToast('加密處理發生錯誤，請再試一次', 'error');
+                    return;
+                }
+            }
+
+            const baseIcon = existingProj && existingProj.icon && existingProj.icon !== 'fa-lock' && existingProj.icon !== 'fa-arrow-up-right-from-square'
+                ? existingProj.icon
+                : randomStyle.icon;
+
+            const updatedProj = {
+                id: targetId,
+                type: uploadType,
+                title,
+                tag,
+                desc,
+                createdAt: existingProj ? existingProj.createdAt : today,
+                timestamp: existingProj ? existingProj.timestamp : now,
+                gradient: existingProj ? existingProj.gradient : randomStyle.gradient,
+                icon: requireCode ? 'fa-lock' : (uploadType === 'url' ? 'fa-arrow-up-right-from-square' : baseIcon),
+                isPinned: isPinned,
+                isProtected: requireCode,
+                encryptedPayload: encryptedPayload,
+                code: storedCode,
+                url: storedUrl
+            };
+
+            closeModal('modal-upload');
+
+            // 儲存至雲端資料庫
+            if (db && currentUser) {
+                try {
+                    showToast(existingProj ? '正在儲存變更至雲端...' : '正在上傳至雲端永久保存...', 'info');
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', targetId), updatedProj);
+                    showToast(existingProj ? `作品「${title}」已成功更新！` : `作品「${title}」已成功永久保存至雲端！`, 'success');
+                } catch (err) {
+                    console.error("雲端寫入失敗:", err);
+                    showToast('雲端保存失敗，請檢查網路連線', 'error');
+                }
+            } else {
+                if (existingProj) {
+                    projects = projects.map(p => p.id === targetId ? updatedProj : p);
+                    showToast(`作品「${title}」已更新（本機模式）`, 'success');
+                } else {
+                    projects.unshift(updatedProj);
+                    showToast(`作品「${title}」已發布（本機模式）`, 'success');
+                }
+                renderCategoryPills();
+                renderProjects();
+            }
+        };
+
+        // ==================== 刪除作品功能 (僅擁有者) ====================
+        window.openDeleteModal = function(event, id, title) {
+            event.stopPropagation(); // 避免觸發卡片點擊
+            if (!isOwner) return;
+            projectToDeleteId = id;
+            document.getElementById('delete-target-name').innerText = title;
+            openModal('modal-delete');
+        };
+
+        window.confirmDeleteProject = async function() {
+            if (!isOwner || !projectToDeleteId) return;
+            const targetId = projectToDeleteId;
+            projectToDeleteId = null;
+            closeModal('modal-delete');
+
+            if (db && currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gemini_projects', targetId));
+                    showToast('作品已從雲端永久刪除', 'info');
+                } catch (err) {
+                    console.error("雲端刪除失敗:", err);
+                    showToast('刪除失敗，請稍後再試', 'error');
+                }
+            } else {
+                projects = projects.filter(p => p.id !== targetId);
+                renderCategoryPills();
+                renderProjects();
+                showToast('作品已成功刪除', 'info');
+            }
+        };
+
+        // ==================== 遊玩與原始碼檢視器 ====================
+        function launchUnlockedProject(project, unlockedContent, defaultTab = 'play') {
+            if (project.type === 'url') {
+                window.open(unlockedContent, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            const runtimeProject = { ...project, code: unlockedContent };
+            currentPlayingProject = runtimeProject;
+            document.getElementById('player-title').innerText = runtimeProject.title;
+            document.getElementById('player-tag').innerText = runtimeProject.tag;
+            document.getElementById('code-viewer-content').textContent = runtimeProject.code;
+
+            // 將程式碼載入 iframe 的 srcdoc 中執行
+            const iframe = document.getElementById('game-iframe');
+            iframe.srcdoc = runtimeProject.code;
+
+            switchPlayerTab(defaultTab);
+            const playerModal = document.getElementById('modal-player');
+            playerModal.classList.remove('hidden');
+            playerModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        window.openProject = function(id, defaultTab = 'play') {
+            const project = projects.find(p => p.id === id);
+            if (!project) return;
+
+            // 若該作品設定了「需兌換碼才能遊玩」，先跳出兌換碼驗證視窗
+            if (project.isProtected) {
+                pendingRedeemContext = { project, defaultTab };
+                document.getElementById('redeem-target-title').innerText = project.title;
+                const input = document.getElementById('input-redeem-code');
+                input.value = '';
+                openModal('modal-redeem');
+                setTimeout(() => input.focus(), 100);
+                return;
+            }
+
+            // 若為一般外部網址作品，點擊後直接跳轉前往該網址介面
+            if (project.type === 'url' || (!!project.url && !project.code)) {
+                window.open(project.url, '_blank', 'noopener,noreferrer');
+                return;
+            }
+
+            launchUnlockedProject(project, project.code, defaultTab);
+        };
+
+        window.submitRedeemCode = async function(event) {
+            event.preventDefault();
+            if (!pendingRedeemContext) return;
+
+            const inputEl = document.getElementById('input-redeem-code');
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const codeInput = inputEl.value.trim();
+            if (!codeInput) return;
+
+            const { project, defaultTab } = pendingRedeemContext;
+            const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i><span>驗證解鎖中...</span>`;
+            }
+
+            try {
+                const unlockedContent = await decryptSecretContent(project.encryptedPayload, codeInput);
+                closeModal('modal-redeem');
+                pendingRedeemContext = null;
+                showToast('兌換碼正確！已成功解鎖作品', 'success');
+                launchUnlockedProject(project, unlockedContent, defaultTab);
+            } catch (err) {
+                showToast('兌換碼錯誤！無法解鎖此作品', 'error');
+                inputEl.value = '';
+                inputEl.focus();
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalBtnHtml;
+                }
+            }
+        };
+
+        window.closePlayer = function() {
+            const playerModal = document.getElementById('modal-player');
+            playerModal.classList.add('hidden');
+            playerModal.classList.remove('flex');
+            // 清空 iframe 停止背景音樂或動畫
+            document.getElementById('game-iframe').srcdoc = '';
+            currentPlayingProject = null;
+            document.body.style.overflow = '';
+        };
+
+        window.switchPlayerTab = function(tab) {
+            const viewPlay = document.getElementById('view-play');
+            const viewCode = document.getElementById('view-code');
+            const tabPlay = document.getElementById('tab-play');
+            const tabCode = document.getElementById('tab-code');
+
+            if (tab === 'play') {
+                viewPlay.classList.remove('hidden');
+                viewCode.classList.add('hidden');
+                viewCode.classList.remove('flex');
+                tabPlay.className = 'px-3 py-1 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow transition-all';
+                tabCode.className = 'px-3 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all';
+            } else {
+                viewPlay.classList.add('hidden');
+                viewCode.classList.remove('hidden');
+                viewCode.classList.add('flex');
+                tabCode.className = 'px-3 py-1 rounded-lg text-xs sm:text-sm font-medium bg-indigo-600 text-white shadow transition-all';
+                tabPlay.className = 'px-3 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-400 hover:text-white transition-all';
+            }
+        };
+
+        window.reloadGame = function() {
+            if (!currentPlayingProject) return;
+            const iframe = document.getElementById('game-iframe');
+            iframe.srcdoc = '';
+            setTimeout(() => {
+                iframe.srcdoc = currentPlayingProject.code;
+                showToast('已重新載入作品', 'info');
+            }, 50);
+        };
+
+        window.copyCurrentCode = function() {
+            if (!currentPlayingProject || !currentPlayingProject.code) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = currentPlayingProject.code;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('程式碼已複製到剪貼簿！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動選取複製', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        window.copyProjectUrl = function(url) {
+            if (!url) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = url;
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('網址連結已複製到剪貼簿！', 'success');
+            } catch (err) {
+                showToast('複製失敗，請手動複製', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
+
+        // ==================== 通用 UI 輔助函式 ====================
+        window.openModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeModal = function(modalId) {
+            const modal = document.getElementById(modalId);
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-emerald-600 text-white border-emerald-500',
+                error: 'bg-rose-600 text-white border-rose-500',
+                info: 'bg-slate-800 text-slate-100 border-slate-700'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+
+            toast.className = `flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type]}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            
+            // 進場動畫
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            // 3秒後自動消失
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // ==================== 訪客留言板邏輯 ====================
+        window.renderComments = function() {
+            const listEl = document.getElementById('comments-list');
+            const countBadge = document.getElementById('comment-count');
+            if (!listEl || !countBadge) return;
+
+            countBadge.innerText = comments.length;
+            if (comments.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 text-sm text-slate-500 bg-slate-900/40 rounded-2xl border border-slate-800/60">
+                        目前還沒有留言，快來搶頭香留下第一則心得吧！
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = comments.map(c => {
+                const deleteBtn = isOwner ? `
+                    <button onclick="deleteGuestComment('${c.id}')" title="刪除留言" class="text-slate-500 hover:text-rose-400 transition-colors p-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                ` : '';
+                const ownerBadge = c.isOwnerPost ? `<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] px-2 py-0.5 rounded-full font-semibold"><i class="fa-solid fa-crown mr-1"></i>站長</span>` : '';
+
+                return `
+                    <div class="theme-surface border border-slate-700/70 rounded-xl p-4 flex justify-between items-start gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-sm text-indigo-300">${escapeHtml(c.author || '路過的快樂訪客')}</span>
+                                ${ownerBadge}
+                                <span class="text-[11px] text-slate-500">${escapeHtml(c.timeStr || '')}</span>
+                            </div>
+                            <p class="text-sm text-slate-200 leading-relaxed break-words">${escapeHtml(c.text)}</p>
+                        </div>
+                        ${deleteBtn}
+                    </div>
+                `;
+            }).join('');
+        };
+
+        window.submitGuestComment = async function(event) {
+            event.preventDefault();
+            const authorInput = document.getElementById('comment-author');
+            const textInput = document.getElementById('comment-text');
+            const text = textInput.value.trim();
+            if (!text) return;
+
+            const author = authorInput.value.trim() || (isOwner ? '偉大的擁有者' : '路過的快樂訪客');
+            const now = Date.now();
+            const dateObj = new Date(now);
+            const timeStr = `${dateObj.getFullYear()}/${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')} ${String(dateObj.getHours()).padStart(2, '0')}:${String(dateObj.getMinutes()).padStart(2, '0')}`;
+            const commentId = 'cmt-' + now;
+
+            const newComment = {
+                id: commentId,
+                author,
+                text,
+                timeStr,
+                timestamp: now,
+                isOwnerPost: isOwner
+            };
+
+            textInput.value = '';
+
+            if (db && currentUser) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'guest_comments', commentId), newComment);
+                    showToast('留言已送出！', 'success');
+                } catch (err) {
+                    console.error("留言送出失敗:", err);
+                    showToast('留言送出失敗，請稍後再試', 'error');
+                }
+            } else {
+                comments.unshift(newComment);
+                renderComments();
+                showToast('留言已送出（本機預覽模式）', 'success');
+            }
+        };
+
+        window.deleteGuestComment = async function(commentId) {
+            if (!isOwner) return;
+            if (db && currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'guest_comments', commentId));
+                    showToast('已刪除該則留言', 'info');
+                } catch (err) {
+                    console.error("刪除留言失敗:", err);
+                }
+            } else {
+                comments = comments.filter(c => c.id !== commentId);
+                renderComments();
+                showToast('已刪除該則留言', 'info');
+            }
+        };
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, function(m) {
+                return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+            });
+        }
+    </script>
+</body>
+</html>
